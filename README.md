@@ -32,7 +32,7 @@ Würfeln, Felder hüpfen und Bibelfragen beantworten. Mit **Leitern** 🪜 geht 
 | ❓ | Bibelfragen bei jedem Zug |
 | 🔁 | Bei richtiger Antwort darfst du nochmal würfeln |
 | 👀 | Gesamtansicht: Alle Figuren sind immer zu sehen |
-| 🎵 | Ruhige Hintergrundmusik mit Ein/Aus-Schalter und Lautstärkeregler |
+| 🎵 | Eigenkomponierte Lobpreis-Instrumentalmusik mit Ein/Aus-Schalter und Lautstärkeregler |
 | 📱 | Läuft direkt im Browser, ohne Installation |
 
 ---
@@ -67,7 +67,6 @@ Würfeln, Felder hüpfen und Bibelfragen beantworten. Mit **Leitern** 🪜 geht 
 ```
 bibelspiel/
 ├── 📄 index.html     # Das komplette Spiel
-├── 🎵 music/         # Hintergrundmusik (optional, lokal)
 └── 📘 README.md      # Diese Datei
 ```
 
@@ -82,10 +81,9 @@ bibelspiel/
 
 ---
 
-## 🎼 Credits
+## 🎼 Musik
 
-**Musik:** „Meditation Impromptu 01“ und „Meditation Impromptu 02“ von **Kevin MacLeod** ([incompetech.com](https://incompetech.com))
-Lizenz: [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+Die Lobpreis-Instrumentalmelodie wird eigens für das Spiel direkt im Browser erzeugt. Es werden keine externen Musikdateien oder Aufnahmen eingebunden. Ein/Aus-Schalter und Lautstärke lassen sich im Spiel einstellen.
 
 ---
 
