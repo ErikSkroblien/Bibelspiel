@@ -108,10 +108,9 @@ test('eight players see a real 3D walk and continue playing', async ({ page }, t
     expect(evidence.frames.some(frame => frame.opaquePixels > 100 && frame.triangles > 0
       && frame.x > Math.min(...xs) + 0.02 && frame.x < Math.max(...xs) - 0.02)).toBeTruthy();
     expect(evidence.frames.at(-1).x).toBeCloseTo(evidence.expectedX, 1);
-    await testInfo.attach('3d-frame-evidence.json', {
-      body: JSON.stringify(evidence, null, 2),
-      contentType: 'application/json',
-    });
+    const evidencePath = testInfo.outputPath('3d-frame-evidence.json');
+    fs.writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
+    await testInfo.attach('3d-frame-evidence.json', { path: evidencePath, contentType: 'application/json' });
     await page.locator('#skipCinema').click();
     await expect(page.locator('.question-card')).toBeVisible();
     const wrongAnswer = await page.evaluate(() => window.__activeQuestion.opts.findIndex(option => option !== window.__activeQuestion.q.a));
@@ -119,10 +118,9 @@ test('eight players see a real 3D walk and continue playing', async ({ page }, t
     await page.locator('#continue').click();
     await expect(page.locator('#turnName')).toContainText('Mirjam');
     await expect(page.locator('#roll')).toBeEnabled();
-    await testInfo.attach('3d-after-walk.png', {
-      body: await canvas.screenshot(),
-      contentType: 'image/png',
-    });
+    const screenshotPath = testInfo.outputPath('3d-after-walk.png');
+    await canvas.screenshot({ path: screenshotPath });
+    await testInfo.attach('3d-after-walk.png', { path: screenshotPath, contentType: 'image/png' });
     expect(events.filter(event =>
       (/^(pageerror:|console error:)|3D-Animation übersprungen|3D-Figur nicht verfügbar/.test(event)
         && !event.includes('static.cloudflareinsights.com'))
@@ -130,6 +128,8 @@ test('eight players see a real 3D walk and continue playing', async ({ page }, t
   } finally {
     console.log(`Three.js source: ${process.env.PLAYWRIGHT_LOCAL_THREE === '1' ? 'local pinned package (offline)' : 'production CDN'}`);
     console.log(`Browser errors and warnings:\n${events.length ? events.join('\n') : '(none)'}`);
-    await testInfo.attach('browser-events.txt', { body: events.join('\n') || '(none)', contentType: 'text/plain' });
+    const eventsPath = testInfo.outputPath('browser-events.txt');
+    fs.writeFileSync(eventsPath, events.join('\n') || '(none)');
+    await testInfo.attach('browser-events.txt', { path: eventsPath, contentType: 'text/plain' });
   }
 });

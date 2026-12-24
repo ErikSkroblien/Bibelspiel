@@ -74,7 +74,7 @@ bibelspiel/
 
 ## 🧪 Browser-Test
 
-Voraussetzungen: Node.js, npm, Python 3 und eine WebGL-fähige Umgebung.
+Voraussetzungen: Node.js 20 oder neuer, npm, Python 3 und eine WebGL-fähige Umgebung.
 
 ```sh
 npm ci
