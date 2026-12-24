@@ -72,6 +72,22 @@ bibelspiel/
 
 ---
 
+## 🧪 Browser-Test
+
+Voraussetzungen: Node.js 20 oder neuer, npm, Python 3 und eine WebGL-fähige Umgebung.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Der Test lädt Three.js unverändert und ohne Request-Interception vom CDN, startet acht Spieler und prüft gerenderte WebGL-Bilder während und nach der Bewegung sowie den nächsten Spielzug. Video, Frame-Daten und Browsermeldungen liegen in `test-results/`. Für eine bereits installierte Chromium-Version kann `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` gesetzt werden. Der GitHub-Actions-Workflow „Eight-player browser test“ führt denselben Test aus und bewahrt die Ergebnisse als Artefakt auf.
+
+Ergebnis vom 24.12.2026 auf dem Merge-Commit `fcac3ea`: Der frühere Lauf mit lokal ersetztem Three.js bestand, prüft aber nicht die CDN-Erreichbarkeit. Der direkte CDN-Lauf ohne Request-Interception ist durch `net::ERR_NAME_NOT_RESOLVED` für `cdn.jsdelivr.net` blockiert und schlug fehl; Animation und nächster Spielzug konnten dabei nicht überprüft werden. Auch die vorhandenen Cloudflare-Analytics-Anfragen scheiterten an der DNS-Auflösung.
+
+---
+
 ## 🛠️ Selbst veröffentlichen (GitHub Pages)
 
 1. 🍴 Repository forken oder neu anlegen
