@@ -6,7 +6,6 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1",
-    "three": "0.160.1"
+    "@playwright/test": "1.66.1"
   }
 }

@@ -1,12 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
-const path = require('node:path');
 
 const threeUrl = 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js';
-const probe = `
-  (() => {
-    const Original = THREE.WebGLRenderer;
-    THREE.WebGLRenderer = class extends Original {
+function observeRenderer() {
+  function wrapRenderer(Original) {
+    return class extends Original {
       constructor(...args) {
         super(...args);
         const render = this.render.bind(this);
@@ -39,30 +37,44 @@ const probe = `
         };
       }
     };
-  })();
-`;
+  }
+  let three;
+  Object.defineProperty(window, 'THREE', {
+    configurable: true,
+    get: () => three,
+    set: value => {
+      three = value;
+      Object.defineProperty(value, 'WebGLRenderer', {
+        configurable: true,
+        set: Original => {
+          Object.defineProperty(value, 'WebGLRenderer', {
+            configurable: true,
+            writable: true,
+            enumerable: true,
+            value: wrapRenderer(Original),
+          });
+        },
+      });
+    },
+  });
+}
 
 test('eight players see a real 3D walk and continue playing', async ({ page }, testInfo) => {
   const events = [];
+  let cdnStatus;
   page.on('console', message => {
     if (['error', 'warning'].includes(message.type())) events.push(`console ${message.type()}: ${message.text()} ${message.location().url}`);
   });
   page.on('pageerror', error => events.push(`pageerror: ${error.stack || error.message}`));
   page.on('requestfailed', request => events.push(`requestfailed: ${request.url()} ${request.failure()?.errorText}`));
-
-  await page.route(threeUrl, async route => {
-    if (process.env.PLAYWRIGHT_LOCAL_THREE === '1') {
-      const source = fs.readFileSync(path.join(__dirname, '../node_modules/three/build/three.min.js'), 'utf8');
-      await route.fulfill({ contentType: 'application/javascript', body: `${source}\n${probe}` });
-    } else {
-      const response = await route.fetch();
-      expect(response.ok(), 'Three.js CDN must return a successful response').toBeTruthy();
-      await route.fulfill({ response, body: `${await response.text()}\n${probe}` });
-    }
+  page.on('response', response => {
+    if (response.url() === threeUrl) cdnStatus = response.status();
   });
+  await page.addInitScript(observeRenderer);
 
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    expect(cdnStatus, 'The unmodified Three.js CDN request must succeed').toBe(200);
     await expect.poll(() => page.evaluate(() => window.THREE?.REVISION), {
       message: 'Three.js must load; a 2D fallback is not a pass',
       timeout: 10000,
@@ -126,7 +138,7 @@ test('eight players see a real 3D walk and continue playing', async ({ page }, t
         && !event.includes('static.cloudflareinsights.com'))
     )).toEqual([]);
   } finally {
-    console.log(`Three.js source: ${process.env.PLAYWRIGHT_LOCAL_THREE === '1' ? 'local pinned package (offline)' : 'production CDN'}`);
+    console.log(`Three.js CDN response: ${cdnStatus ?? 'no response'}`);
     console.log(`Browser errors and warnings:\n${events.length ? events.join('\n') : '(none)'}`);
     const eventsPath = testInfo.outputPath('browser-events.txt');
     fs.writeFileSync(eventsPath, events.join('\n') || '(none)');
